@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: finanzas-postgres
+    environment:
+      POSTGRES_DB: api-finanzas
+      POSTGRES_USER: finanzas
+      POSTGRES_PASSWORD: finanzas123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
