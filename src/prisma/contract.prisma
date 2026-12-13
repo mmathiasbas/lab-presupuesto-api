@@ -1,42 +1,37 @@
 // use prisma-8
-
 enum TipoMovimiento {
-    Ingreso
-    Gasto
+  Ingreso
+  Gasto
 }
 
 model User {
-  id            Uuid               @id @onCreate(uuid())
-  email         String             @unique
-  nombre        String
-  passwordHash  String
+  id           Uuid               @id @onCreate(uuid())
+  email        String             @unique
+  nombre       String
+  passwordHash String
 
-  createdAt     DateTime           @default(now())
-  updatedAt     temporal.UpdatedAt
+  createdAt    DateTime           @default(now())
+  updatedAt    temporal.UpdatedAt
 
-  movimientos   Movimiento[]
+  movimientos  Movimiento[]
 
   @@map("users")
 }
 
 model Movimiento {
-    id              Uuid                    @id @onCreate(uuid())
-    tipo            TipoMovimiento
-    monto           Int
-    categoria       String
-    descripcion     String?
-    fecha           DateTime
+  id          Uuid           @id @onCreate(uuid())
+  tipo        TipoMovimiento
+  monto       Int
+  categoria   String
+  descripcion String?
+  fecha       DateTime
 
-    createdAt       DateTime                @default(now())
+  createdAt   DateTime       @default(now())
 
-    userId          Uuid
-    user            User                    @relation(
-                                                fields: [userId],
-                                                references: [id],
-                                                onDelete: Cascade
-                                            )
+  userId      Uuid
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-    @@index([userId, fecha])
+  @@index([userId, fecha])
 
-    @@map("movimientos")
+  @@map("movimientos")
 }

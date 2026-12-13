@@ -8,5 +8,4 @@ export class DatabaseService implements OnModuleInit {
   async onModuleInit(): Promise<void> {
     await db.connect();
   }
-
 }

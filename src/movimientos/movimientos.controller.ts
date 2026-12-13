@@ -13,6 +13,7 @@ import { CreateMovimientoDto } from './dto/create-movimiento.dto.js';
 
 @Controller('movimientos')
 export class MovimientosController {
+
   constructor(private readonly movimientosService: MovimientosService) {}
 
   @Post()
