@@ -17,7 +17,7 @@ export class MovimientosService {
         fecha: new Date(movimiento.fecha),
         userId,
       });
-    } catch (error) {
+    } catch {
       throw new InternalServerErrorException(
         'Ocurrió un error al registrar el movimiento',
       );
