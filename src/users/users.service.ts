@@ -25,9 +25,14 @@ export class UsersService {
 
       const responseUser: UserResponseDto = {
         id: newUser.id,
+        email: newUser.email,
+        nombre: newUser.nombre,
       };
 
-      return 'Usuario creado correctamente con el id: ' + responseUser.id;
+      return {
+        message: 'Usuario creado correctamente',
+        user: responseUser,
+      };
     } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === '23505') {
         throw new ConflictException('El email ya ha sido registrado');

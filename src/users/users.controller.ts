@@ -3,44 +3,37 @@ import {
   Controller,
   Delete,
   Get,
-  Param,
-  ParseUUIDPipe,
   Patch,
-  Post,
+  UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service.js';
-import { UserDto } from './dto/user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { AuthGuard } from '../auth/auth.guard.js';
+import {
+  CurrentUser,
+  type JwtPayload,
+} from '../auth/decorators/current-user.decorator.js';
 
+@UseGuards(AuthGuard)
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post('/create')
-  createUser(@Body() userDto: UserDto) {
-    return this.usersService.createUser(userDto);
+  @Get('me')
+  findMe(@CurrentUser() user: JwtPayload) {
+    return this.usersService.findById(user.sub);
   }
 
-  @Get('email/:email')
-  findByEmail(@Param('email') email: string) {
-    return this.usersService.findByEmail(email);
-  }
-
-  @Get('id/:id')
-  findById(@Param('id', ParseUUIDPipe) id: string) {
-    return this.usersService.findById(id);
-  }
-
-  @Patch('update/:id')
+  @Patch('me')
   updateUser(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() user: UpdateUserDto,
+    @CurrentUser() user: JwtPayload,
+    @Body() updateUserDto: UpdateUserDto,
   ) {
-    return this.usersService.updateUser(user, id);
+    return this.usersService.updateUser(updateUserDto, user.sub);
   }
 
-  @Delete('delete/:id')
-  deleteUser(@Param('id', ParseUUIDPipe) id: string) {
-    return this.usersService.deleteUser(id);
+  @Delete('me')
+  deleteUser(@CurrentUser() user: JwtPayload) {
+    return this.usersService.deleteUser(user.sub);
   }
 }

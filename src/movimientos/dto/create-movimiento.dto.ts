@@ -1,10 +1,10 @@
 import {
-  IsNumber,
   IsString,
   IsOptional,
   IsIn,
   IsDateString,
-  Min
+  Min,
+  IsInt,
 } from 'class-validator';
 
 export const tipos = ['Ingreso', 'Gasto'] as const;
@@ -15,8 +15,8 @@ export class CreateMovimientoDto {
   @IsIn(tipos)
   tipo: TipoMovimiento;
 
-  @IsNumber()
-  @Min(0, { message: 'Los valores no pueden ser negativos' })
+  @IsInt()
+  @Min(1, { message: 'Los valores no pueden ser negativos' })
   monto: number;
 
   @IsString()

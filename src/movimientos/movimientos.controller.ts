@@ -2,44 +2,47 @@ import {
   Body,
   Controller,
   Get,
-  InternalServerErrorException,
-  NotFoundException,
   Param,
+  ParseUUIDPipe,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { MovimientosService } from './movimientos.service.js';
-import { MovimientoDto } from './dto/movimiento.dto.js';
 import { CreateMovimientoDto } from './dto/create-movimiento.dto.js';
+import { AuthGuard } from '../auth/auth.guard.js';
+import {
+  CurrentUser,
+  type JwtPayload,
+} from '../auth/decorators/current-user.decorator.js';
+import { Query } from '@nestjs/common';
+import { FilterMovimientoDto } from './dto/filter-movimiento.dto.js';
 
+@UseGuards(AuthGuard)
 @Controller('movimientos')
 export class MovimientosController {
-
   constructor(private readonly movimientosService: MovimientosService) {}
 
   @Post()
-  creaMovimiento(@Body() movimientosDto: CreateMovimientoDto) {
-    try {
-      return this.movimientosService.crearMovimiento(movimientosDto);
-    } catch (error) {
-      throw new InternalServerErrorException('Error al crear movimento');
-    }
-  }
-
-  @Get('all')
-  listarMovimientos() {
-    try {
-      return this.movimientosService.listarMovimientos();
-    } catch (error) {
-      throw new NotFoundException('No hay movimientos registrados');
-    }
+  creaMovimiento(
+    @CurrentUser() user: JwtPayload,
+    @Body() movimientosDto: CreateMovimientoDto,
+  ) {
+    return this.movimientosService.createMovimiento(user.sub, movimientosDto);
   }
 
   @Get(':id')
-  obtenerMovimiento(@Param("id") id: number) {
-    try {
-      return this.movimientosService.obtenerMovimiento(Number(id));
-    } catch (error) {
-      throw new NotFoundException('El movimiento no existe');
-    }
+  obtenerMovimiento(
+    @CurrentUser() user: JwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.movimientosService.obtenerMovimiento(id, user.sub);
+  }
+
+  @Get()
+  filtrarMovimientos(
+    @CurrentUser() user: JwtPayload,
+    @Query() filtros: FilterMovimientoDto,
+  ) {
+    return this.movimientosService.filtrarMovimiento(user.sub, filtros);
   }
 }
