@@ -60,3 +60,11 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 node_modules/
 dist/
 .jblsp/
+
+# AI / Agent instructions and auto-generated tool guides
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+.gemini/
+.claude/
+prisma-8.md
